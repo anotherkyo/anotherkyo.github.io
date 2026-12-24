@@ -20,6 +20,8 @@
     @media(max-width:760px){.layout{grid-template-columns:1fr}.brand h1{font-size:22px}.stage{min-height:465px}.portrait-wrap{width:240px;height:240px}.member img{width:112px}.member-name{font-size:13px}.header-tools{width:100%;justify-content:flex-end}}
     @media(max-width:410px){.shell{padding:12px 9px}.header-tools{justify-content:flex-start}.member img{width:85px}.member{padding:8px 4px}.members{gap:6px}.count-chip{width:100%;margin-top:4px}.stat strong{font-size:22px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    .member-prob{font-size:14px;font-weight:850;color:var(--bright);font-variant-numeric:tabular-nums}.member:not(.selected) .member-prob,.member.excluded .member-prob{color:var(--muted)}
+    .viewer-section{padding:0 18px 20px}.viewer-section .member{width:100%;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto auto;column-gap:14px;text-align:left;padding:10px 35px 10px 12px}.viewer-section .member img{grid-row:1/4;width:76px}.viewer-section .member-name{text-align:left}.viewer-section .member.selected{border-color:var(--aqua)}.viewer-heading{font-size:12px;color:var(--muted);margin:0 0 8px}.prob-summary{padding:0 18px 16px;color:var(--muted);font-size:12px;line-height:1.7}.stage-prob{color:var(--bright);font-size:12px;margin-top:8px}.stage.viewer-win{border-color:var(--aqua)}.stage.viewer-win .winner-note{color:var(--aqua)}
   </style>
 </head>
 <body>
@@ -31,9 +33,11 @@
     <main class="layout">
       <section class="left" aria-label="출연자 및 추첨 설정">
         <div class="panel">
-          <div class="panel-top"><div><div class="smallcaps">STEP 01</div><h2 class="section-title">오늘의 출연 멤버</h2><p class="section-help">오늘 방송에 참여한 멤버의 액자를 눌러 선택하세요.</p></div></div>
+          <div class="panel-top"><div><div class="smallcaps">STEP 01</div><h2 class="section-title">오늘의 출연 멤버</h2><p class="section-help">오늘 방송에 참여한 멤버의 액자를 눌러 선택하세요. 시청자는 별도로 선택합니다.</p></div></div>
           <div class="selection-tools"><button class="btn" id="selectAll" type="button">✓ 전체 선택</button><button class="btn" id="selectNone" type="button">× 전체 해제</button><span class="count-chip" id="selectedCount">0 / 9명 출연</span></div>
           <div class="members" id="members" aria-label="새벽반 멤버 선택"></div>
+          <div class="viewer-section"><h3 class="viewer-heading">특별 추첨 대상 · 시청자</h3><div id="viewerMember"></div></div>
+          <div class="prob-summary" id="probSummary" aria-live="polite"></div>
         </div>
         <div class="panel">
           <div class="panel-top"><div><div class="smallcaps">STEP 02</div><h2 class="section-title">추첨 설정</h2><p class="section-help">방송 중에도 변경할 수 있습니다.</p></div></div>
@@ -45,11 +49,11 @@
       </section>
       <section class="right" aria-label="추첨 결과 및 기록">
         <div class="stats" aria-label="추첨 현황"><div class="stat"><span class="label">오늘의 출연자</span><strong id="statSelected">0</strong></div><div class="stat"><span class="label">추첨 가능</span><strong id="statAvailable">0</strong></div><div class="stat"><span class="label">추첨 횟수</span><strong id="statDraws">0</strong></div></div>
-        <div class="stage" id="stage"><div class="stage-label">TODAY'S DAWN CREW</div><div class="stage-sub" id="stageSub">오늘의 주인공은 누구?</div><div class="portrait-wrap" id="portraitWrap"><span class="portrait-placeholder" id="portraitPlaceholder" aria-hidden="true">?</span><img class="hidden" id="winnerImg" src="" alt=""></div><h2 class="winner-name" id="winnerName" aria-live="polite">추첨 대기 중</h2><p class="winner-note" id="winnerNote">출연 멤버를 선택하고 추첨을 시작하세요.</p><button class="draw" id="drawBtn" type="button">✦ 멤버 추첨 시작</button><span class="hint">스페이스바로 추첨 시작 · 브라우저에 출연 선택/기록 자동 저장</span></div>
+        <div class="stage" id="stage"><div class="stage-label">TODAY'S DAWN CREW</div><div class="stage-sub" id="stageSub">오늘의 주인공은 누구?</div><div class="portrait-wrap" id="portraitWrap"><span class="portrait-placeholder" id="portraitPlaceholder" aria-hidden="true">?</span><img class="hidden" id="winnerImg" src="" alt=""></div><h2 class="winner-name" id="winnerName" aria-live="polite">추첨 대기 중</h2><p class="winner-note" id="winnerNote">출연 멤버를 선택하고 추첨을 시작하세요.</p><button class="draw" id="drawBtn" type="button">✦ 멤버 추첨 시작</button><div class="stage-prob" id="stageProb"></div><span class="hint">스페이스바로 추첨 시작 · 브라우저에 출연 선택/기록 자동 저장</span></div>
         <div class="panel history-panel"><div class="panel-top"><div><div class="smallcaps">DRAW LOG</div><h2 class="section-title">추첨 기록</h2></div><div class="history-actions"><button class="btn" id="undoBtn" type="button">↶ 최근 1회 취소</button></div></div><div class="history-inner"><ol class="history-list" id="historyList"></ol></div></div>
       </section>
     </main>
-    <p class="footnote">제작: 새벽반 SEASON 9 · 모든 멤버의 추첨 확률은 동일합니다. 출연/설정/기록은 이 브라우저에만 저장됩니다.</p>
+    <p class="footnote">제작: 새벽반 SEASON 9 · 모든 추첨 가능 대상의 당첨 확률은 동일합니다. 출연/설정/기록은 이 브라우저에만 저장됩니다.</p>
   </div>
   <script>
   'use strict';
@@ -64,6 +68,8 @@
     {id:'multifactor',name:'멀티팩터',image:'assets/0908_multifactor.png'},
     {id:'ignition',name:'이그니션',image:'assets/0909_ignition.png'}
   ];
+  const VIEWER={id:"viewer",name:"시청자",image:"assets/09_viewer.png"};
+  const TARGETS=[...MEMBERS,VIEWER];
   const $=id=>document.getElementById(id);
   const KEY='dawn_crew_s9_picker_v1';
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}}
@@ -72,34 +78,38 @@
   const state={
     selected:Array.isArray(saved.selected)?saved.selected.filter(id=>allIds.includes(id)):allIds.slice(),
     mode:saved.mode==='unique'?'unique':'allow',
-    history:Array.isArray(saved.history)?saved.history.filter(x=>x&&allIds.includes(x.id)).map(x=>({id:x.id,at:Number(x.at)||Date.now()})):[],
-    spinning:false,broadcast:false
+    history:Array.isArray(saved.history)?saved.history.filter(x=>x&&TARGETS.some(m=>m.id===x.id)).map(x=>({id:x.id,at:Number(x.at)||Date.now()})):[],
+    viewer:saved.viewer===true,spinning:false,broadcast:false
   };
-  const memberById=Object.fromEntries(MEMBERS.map(m=>[m.id,m]));
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify({selected:state.selected,mode:state.mode,history:state.history}))}catch(e){console.warn('로컬 저장 실패',e)}}
-  function eligible(){const taken=new Set(state.history.map(x=>x.id));return MEMBERS.filter(m=>state.selected.includes(m.id)&&(state.mode==='allow'||!taken.has(m.id)))}
+  const memberById=Object.fromEntries(TARGETS.map(m=>[m.id,m]));
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify({selected:state.selected,viewer:state.viewer,mode:state.mode,history:state.history}))}catch(e){console.warn('로컬 저장 실패',e)}}
+  function eligible(){const taken=new Set(state.history.map(x=>x.id));return TARGETS.filter(m=>m.id==='viewer'?state.viewer:state.selected.includes(m.id)&&(state.mode==='allow'||!taken.has(m.id)))}
   // Unbiased integer selection, with rejection sampling to avoid modulo bias.
   function uniformRandomInt(limit){if(!Number.isInteger(limit)||limit<=0)throw Error('Invalid random limit');const ceiling=0x100000000;const bound=ceiling-ceiling%limit;const data=new Uint32Array(1);let n;do{crypto.getRandomValues(data);n=data[0]}while(n>=bound);return n%limit}
   function selectedSet(){return new Set(state.selected)}
-  function renderMembers(){const picked=selectedSet();const taken=new Set(state.history.map(x=>x.id));$('members').replaceChildren(...MEMBERS.map(m=>{
+  function renderMembers(){const picked=selectedSet();const taken=new Set(state.history.map(x=>x.id));const options=eligible();const eligibleIds=new Set(options.map(m=>m.id));if(state.viewer)picked.add('viewer');const makeCard=m=>{
     const el=document.createElement('button');el.type='button';el.className='member'+(picked.has(m.id)?' selected':'');el.setAttribute('aria-pressed',picked.has(m.id)?'true':'false');el.disabled=state.spinning;
     const check=document.createElement('span');check.className='check';check.setAttribute('aria-hidden','true');check.textContent='✓';el.append(check);
-    if(taken.has(m.id)&&state.mode==='unique'&&picked.has(m.id)){const a=document.createElement('span');a.className='already';a.textContent='추첨 완료';el.append(a)}
+    if(m.id!=='viewer'&&taken.has(m.id)&&state.mode==='unique'&&picked.has(m.id)){const a=document.createElement('span');a.className='already';a.textContent='추첨 완료';el.append(a)}
     const img=document.createElement('img');img.src=m.image;img.alt='';img.draggable=false;el.append(img);
     const label=document.createElement('span');label.className='member-name';label.textContent=m.name;el.append(label);
-    const status=document.createElement('span');status.className='member-status';status.innerHTML='<span class="dot"></span>'+(picked.has(m.id)?'출연':'미출연');el.append(status);
-    el.addEventListener('click',()=>{if(state.spinning)return;state.selected=picked.has(m.id)?state.selected.filter(id=>id!==m.id):[...state.selected,m.id];persist();render()});return el;
-  }))}
+    const status=document.createElement('span');status.className='member-status';status.innerHTML='<span class="dot"></span>'+(m.id==='viewer'?(picked.has(m.id)?'추첨 참여':'추첨 제외'):(picked.has(m.id)?'출연':'미출연'));el.append(status);
+    const prob=document.createElement('span');prob.className='member-prob';prob.textContent=(eligibleIds.has(m.id)?100/options.length:0).toFixed(2)+'%';el.append(prob);el.classList.toggle('excluded',!eligibleIds.has(m.id));
+    el.addEventListener('click',()=>{if(state.spinning)return;if(m.id==='viewer'){state.viewer=!state.viewer}else state.selected=picked.has(m.id)?state.selected.filter(id=>id!==m.id):[...state.selected,m.id];persist();render()});return el;
+  };$('members').replaceChildren(...MEMBERS.map(makeCard));$('viewerMember').replaceChildren(makeCard(VIEWER));}
   function setPortrait(id){const m=memberById[id];$('winnerImg').classList.toggle('hidden',!m);$('portraitPlaceholder').classList.toggle('hidden',!!m);if(m){$('winnerImg').src=m.image;$('winnerImg').alt=m.name+' 액자 초상화'}else{$('winnerImg').removeAttribute('src');$('winnerImg').alt=''}}
   function renderHistory(){const list=$('historyList');list.replaceChildren();if(!state.history.length){const li=document.createElement('li');li.className='empty';li.textContent='추첨 기록이 없습니다.';list.append(li);return}
-    state.history.slice().reverse().forEach((rec,i)=>{const m=memberById[rec.id];const li=document.createElement('li');const ordinal=document.createElement('span');ordinal.className='order';ordinal.textContent=(state.history.length-i)+'회';const img=document.createElement('img');img.src=m.image;img.alt='';const name=document.createElement('strong');name.textContent=m.name;const time=document.createElement('time');const d=new Date(rec.at);time.dateTime=d.toISOString();time.textContent=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});li.append(ordinal,img,name,time);list.append(li)})
+    state.history.slice().reverse().forEach((rec,i)=>{const m=memberById[rec.id];const li=document.createElement('li');const ordinal=document.createElement('span');ordinal.className='order';ordinal.textContent=(state.history.length-i)+'회';const img=document.createElement('img');img.src=m.image;img.alt='';const name=document.createElement('strong');name.textContent=m.name+(m.id==='viewer'?' · 상품 전환':'');const time=document.createElement('time');const d=new Date(rec.at);time.dateTime=d.toISOString();time.textContent=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});li.append(ordinal,img,name,time);list.append(li)})
   }
   function render(){if(state.spinning)return;const options=eligible();renderMembers();$('selectedCount').textContent=state.selected.length+' / '+MEMBERS.length+'명 출연';$('statSelected').textContent=state.selected.length;$('statAvailable').textContent=options.length;$('statDraws').textContent=state.history.length;
+    const pct=options.length?100/options.length:0;const vp=options.some(m=>m.id==='viewer')?pct:0;
+    $('probSummary').textContent=`추첨 대상 ${options.length}개 · 개별 ${pct.toFixed(2)}% · 새벽반 전체 ${(options.length?pct*options.filter(m=>m.id!=='viewer').length:0).toFixed(2)}% · 시청자 ${vp.toFixed(2)}%`;
+    $('stageProb').textContent=`다음 추첨: ${options.length}개 대상 · 개별 ${pct.toFixed(2)}%`;
     $('allowBtn').setAttribute('aria-pressed',String(state.mode==='allow'));$('uniqueBtn').setAttribute('aria-pressed',String(state.mode==='unique'));
-    $('modeTip').textContent=state.mode==='allow'?'선택된 출연자 전원이 매번 같은 확률로 추첨됩니다.':'이전 추첨 기록의 당첨자는 자동 제외됩니다. 모드를 바꾸더라도 기록은 유지됩니다.';
-    const last=state.history.at(-1);setPortrait(last?.id);$('winnerName').textContent=last?memberById[last.id].name:'추첨 대기 중';$('stageSub').textContent=last?'CONGRATULATIONS!':'오늘의 주인공은 누구?';$('winnerNote').textContent=last?'★ '+state.history.length+'회차 당첨 멤버 ★':'출연 멤버를 선택하고 추첨을 시작하세요.';$('winnerNote').classList.toggle('finish',!options.length&&state.selected.length>0);
-    if(!options.length){$('winnerNote').textContent=state.selected.length===0?'오늘 출연한 멤버를 먼저 선택하세요.':'전원 추첨 완료! 중복 허용으로 변경하거나 기록을 초기화하세요.'}
-    $('drawBtn').disabled=!options.length;$('drawBtn').textContent=!options.length?'추첨 가능한 멤버 없음':(last?'✦ 다음 멤버 추첨':'✦ 멤버 추첨 시작');
+    $('modeTip').textContent=state.mode==='allow'?'선택된 멤버와 시청자가 매번 같은 확률로 추첨됩니다.':'기존 당첨 멤버는 제외됩니다. 시청자는 재당첨 가능하며 기록은 유지됩니다.';
+    const last=state.history.at(-1);setPortrait(last?.id);$('winnerName').textContent=last?memberById[last.id].name:'추첨 대기 중';$('stageSub').textContent=last?'CONGRATULATIONS!':'오늘의 주인공은 누구?';$('stage').classList.toggle('viewer-win',last?.id==='viewer');$('winnerNote').textContent=last?(last.id==='viewer'?'시청자 당첨! · 시청자 추첨 상품으로 전환':'★ '+state.history.length+'회차 당첨 멤버 ★'):'추첨 대상을 선택하고 추첨을 시작하세요.';$('winnerNote').classList.toggle('finish',!options.length&&state.selected.length>0);
+    if(!options.length&&!last){$('winnerNote').textContent=state.selected.length===0?'오늘 출연한 멤버를 먼저 선택하세요.':'전원 추첨 완료! 중복 허용으로 변경하거나 기록을 초기화하세요.'}
+    $('drawBtn').disabled=!options.length;$('drawBtn').textContent=!options.length?'추첨 가능한 대상 없음':(last?'✦ 다음 멤버 추첨':'✦ 멤버 추첨 시작');
     $('selectAll').disabled=state.selected.length===MEMBERS.length;$('selectNone').disabled=!state.selected.length;$('undoBtn').disabled=!state.history.length;$('resetSession').disabled=!state.history.length;
     renderHistory();
   }
@@ -108,7 +118,7 @@
     // Final result is selected fairly from the eligible set, independently of animation order.
     const chosen=options[uniformRandomInt(options.length)];state.spinning=true;const token=++drawToken;
     $('drawBtn').disabled=true;$('drawBtn').textContent='✦ 추첨 진행 중…';$('allowBtn').disabled=true;$('uniqueBtn').disabled=true;$('selectAll').disabled=true;$('selectNone').disabled=true;$('undoBtn').disabled=true;$('resetSession').disabled=true;
-    renderMembers();$('stageSub').textContent='SELECTING MEMBER';$('winnerNote').textContent='누가 당첨될까요?';
+    renderMembers();$('stage').classList.remove('viewer-win');$('stageSub').textContent='SELECTING MEMBER';$('winnerNote').textContent='누가 당첨될까요?';
     const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!reduceMotion){const frameCount=22;for(let i=0;i<frameCount;i++){if(drawToken!==token)return;const sample=options[uniformRandomInt(options.length)];setPortrait(sample.id);$('winnerName').textContent=sample.name;$('winnerImg').classList.remove('spinning');void $('winnerImg').offsetWidth;$('winnerImg').classList.add('spinning');await new Promise(resolve=>setTimeout(resolve,40+Math.round(i*i*0.32)))}}
     state.history.push({id:chosen.id,at:Date.now()});state.spinning=false;$('allowBtn').disabled=false;$('uniqueBtn').disabled=false;persist();render();
