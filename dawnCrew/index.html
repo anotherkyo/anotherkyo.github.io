@@ -23,7 +23,7 @@
     .member-prob{font-size:14px;font-weight:850;color:var(--bright);font-variant-numeric:tabular-nums}.member:not(.selected) .member-prob,.member.excluded .member-prob{color:var(--muted)}
     .viewer-section{padding:0 18px 20px}.viewer-section .member{width:100%;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto auto;column-gap:14px;text-align:left;padding:10px 35px 10px 12px}.viewer-section .member img{grid-row:1/4;width:76px}.viewer-section .member-name{text-align:left}.viewer-section .member.selected{border-color:var(--aqua)}.viewer-heading{font-size:12px;color:var(--muted);margin:0 0 8px}.prob-summary{padding:0 18px 16px;color:var(--muted);font-size:12px;line-height:1.7}.stage-prob{color:var(--bright);font-size:12px;margin-top:8px}.stage.viewer-win{border-color:var(--aqua)}.stage.viewer-win .winner-note{color:var(--aqua)}
   
-    /* v.2026122403 — winner celebration */
+    /* v2026.12.24.4 — winner celebration */
     .stage{--win-glow:#ffd36a}.stage.viewer-win{--win-glow:#00ffa3}
     .stage.winner-active .portrait-wrap img{filter:drop-shadow(0 0 14px var(--win-glow)) drop-shadow(0 12px 20px #0008)}
     .stage.winner-active .winner-name{color:var(--win-glow);text-shadow:0 0 18px var(--win-glow)}
@@ -65,7 +65,7 @@
         <div class="panel history-panel"><div class="panel-top"><div><div class="smallcaps">DRAW LOG</div><h2 class="section-title">추첨 기록</h2></div><div class="history-actions"><button class="btn" id="undoBtn" type="button">↶ 최근 1회 취소</button></div></div><div class="history-inner"><ol class="history-list" id="historyList"></ol></div></div>
       </section>
     </main>
-    <p class="footnote">제작: 새벽반 SEASON 9 · 모든 추첨 가능 대상의 당첨 확률은 동일합니다. 출연/설정/기록은 이 브라우저에만 저장됩니다. · v2026.12.24.3</p>
+    <p class="footnote">제작: 새벽반 SEASON 9 · 모든 추첨 가능 대상의 당첨 확률은 동일합니다. 출연/설정/기록은 이 브라우저에만 저장됩니다. · Version 2026.12.24.4</p>
   </div>
   <script>
   'use strict';
@@ -109,7 +109,7 @@
     const prob=document.createElement('span');prob.className='member-prob';prob.textContent=(eligibleIds.has(m.id)?100/options.length:0).toFixed(2)+'%';el.append(prob);el.classList.toggle('excluded',!eligibleIds.has(m.id));
     el.addEventListener('click',()=>{if(state.spinning)return;if(m.id==='viewer'){state.viewer=!state.viewer}else state.selected=picked.has(m.id)?state.selected.filter(id=>id!==m.id):[...state.selected,m.id];persist();render()});return el;
   };$('members').replaceChildren(...MEMBERS.map(makeCard));$('viewerMember').replaceChildren(makeCard(VIEWER));}
-  function setPortrait(id){const m=memberById[id];$('winnerImg').classList.toggle('hidden',!m);$('portraitPlaceholder').classList.toggle('hidden',!!m);if(m){$('winnerImg').src=m.image;$('winnerImg').alt=m.name+' 액자 초상화'}else{$('winnerImg').removeAttribute('src');$('winnerImg').alt=''}}
+  function setPortrait(id){const m=memberById[id];$('winnerImg').classList.toggle('hidden',!m);$('portraitPlaceholder').classList.toggle('hidden',!!m);if(m){if($('winnerImg').getAttribute('src')!==m.image)$('winnerImg').src=m.image;$('winnerImg').alt=m.name+' 액자 초상화'}else{$('winnerImg').removeAttribute('src');$('winnerImg').alt=''}}
   function renderHistory(){const list=$('historyList');list.replaceChildren();if(!state.history.length){const li=document.createElement('li');li.className='empty';li.textContent='추첨 기록이 없습니다.';list.append(li);return}
     state.history.slice().reverse().forEach((rec,i)=>{const m=memberById[rec.id];const li=document.createElement('li');const ordinal=document.createElement('span');ordinal.className='order';ordinal.textContent=(state.history.length-i)+'회';const img=document.createElement('img');img.src=m.image;img.alt='';const name=document.createElement('strong');name.textContent=m.name+(m.id==='viewer'?' · 상품 전환':'');const time=document.createElement('time');const d=new Date(rec.at);time.dateTime=d.toISOString();time.textContent=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});li.append(ordinal,img,name,time);list.append(li)})
   }
@@ -172,6 +172,7 @@
     }
     // Extend the animation if its final preview matches the actual winner.
     if(last===chosen.id){const alternatives=options.filter(m=>m.id!==last);frames.push(alternatives[uniformRandomInt(alternatives.length)]);}
+    frames.push(chosen);
     return frames;
   }
   // Keep decoded portraits available before the first draw.
@@ -199,9 +200,10 @@
         await wait(delay);
       }
     }
+    setPortrait(chosen.id);$('winnerName').textContent=chosen.name;
     $('winnerImg').classList.remove('spinning');
     $('winnerImg').style.removeProperty('--frame-duration');
-    state.history.push({id:chosen.id,at:Date.now()});state.spinning=false;$('allowBtn').disabled=false;$('uniqueBtn').disabled=false;persist();render();celebrateWinner(chosen.id==='viewer');
+    state.history.push({id:chosen.id,at:Date.now()});state.spinning=false;$('allowBtn').disabled=false;$('uniqueBtn').disabled=false;persist();render();requestAnimationFrame(()=>{if(drawToken===token&&!state.spinning&&state.history.at(-1)?.id===chosen.id)celebrateWinner(chosen.id==='viewer');});
   }
   $('drawBtn').addEventListener('click',draw);
   $('allowBtn').addEventListener('click',()=>{if(state.spinning)return;state.mode='allow';persist();render()});$('uniqueBtn').addEventListener('click',()=>{if(state.spinning)return;state.mode='unique';persist();render()});
