@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">\n<head>
+<html lang="ko">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>어나더쿄 (AnotherKyo) | 개인 프로젝트 및 작업공간</title>
-<meta name="description" content="어나더쿄(AnotherKyo)의 개인 작업공간. 랑그릿사 모바일 기록실, 명품관, 맵 추첨기, 새벽반 멤버 추첨기와 게임 시뮬레이터를 소개합니다.">
-<meta name="keywords" content="어나더쿄, AnotherKyo, 랑그릿사 모바일, 랑그릿사 기록실, 랑그릿사 명품관, 새벽반, 맵 추첨기, 게임 시뮬레이터, 치지직">
+<meta name="description" content="어나더쿄(AnotherKyo)의 개인 작업공간. 랑그릿사 모바일 기록실, 또 다른 성우 기록실, 명품관, 맵 추첨기, 새벽반 멤버 추첨기와 게임 시뮬레이터를 소개합니다.">
+<meta name="keywords" content="어나더쿄, AnotherKyo, 랑그릿사 모바일, 랑그릿사 기록실, 또 다른 성우 기록실, 성우 검색, 랑그릿사 명품관, 새벽반, 맵 추첨기, 게임 시뮬레이터, 치지직">
 <meta name="author" content="어나더쿄 (AnotherKyo)">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://anotherkyo.github.io/">
@@ -12,7 +13,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="어나더쿄 | AnotherKyo">
 <meta property="og:title" content="어나더쿄 (AnotherKyo) | 개인 프로젝트 및 작업공간">
-<meta property="og:description" content="어나더쿄의 랑그릿사 모바일 기록실, 명품관, 추첨기 및 개인 개발 프로젝트 모음">
+<meta property="og:description" content="어나더쿄의 랑그릿사 모바일 기록실, 또 다른 성우 기록실, 명품관, 추첨기 및 개인 개발 프로젝트 모음">
 <meta property="og:url" content="https://anotherkyo.github.io/">
 <meta property="og:image" content="https://anotherkyo.github.io/img/developer.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +28,7 @@
   "alternateName": "AnotherKyo",
   "url": "https://anotherkyo.github.io/",
   "inLanguage": "ko-KR",
-  "description": "어나더쿄(AnotherKyo)의 개인 프로젝트 및 게임 관련 작업공간"
+  "description": "어나더쿄(AnotherKyo)의 랑그릿사 모바일 기록실, 또 다른 성우 기록실 및 개인 프로젝트 작업공간"
 }
 </script>
 <style>
@@ -55,6 +56,12 @@ section{margin-top:52px}
 .card-image{aspect-ratio:16/9;overflow:hidden;background:#090b0f;border-bottom:1px solid var(--border)}
 .card-image img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .card:hover .card-image img{transform:scale(1.035)}
+/* Records: 두 대표 기록실을 넓게 배치하고 원본 배너 전체 표시 */
+.records-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.records-section .card-image img{object-fit:contain;object-position:center}
+.records-section .card:hover .card-image img{transform:none}
+.records-section .card-image{background:#090b0f}
+@media(max-width:600px){.records-section .grid{grid-template-columns:1fr}}
 /* 개발 중단된 Project 항목은 항상 흑백으로 표시 */
 .project-section .card-image img{filter:grayscale(100%)}
 .card-content{display:flex;flex-direction:column;flex:1;padding:17px 18px 18px}
@@ -78,6 +85,8 @@ footer{border-top:1px solid var(--border)}
 @media(max-width:900px){.grid,.channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.header-inner{padding:32px 18px}main{padding-left:18px;padding-right:18px}section{margin-top:40px}.grid,.channel-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.archive-label{font-size:12px;color:var(--muted)}
+.project-section .card-category{color:var(--muted)}
 </style>
 </head>
 
@@ -97,7 +106,7 @@ footer{border-top:1px solid var(--border)}
         <h1>어나더쿄 Workspace</h1>
 
         <p class="intro">
-            어나더쿄(AnotherKyo)의 개인 프로젝트와 게임 관련 도구, 기록을 모아둔 작업공간입니다.
+            어나더쿄(AnotherKyo)의 개인 프로젝트와 게임·애니메이션 관련 도구, 기록을 모아둔 작업공간입니다.
         </p>
 
     </div>
@@ -110,7 +119,7 @@ footer{border-top:1px solid var(--border)}
          RECORDS
     ========================================= -->
 
-    <section>
+    <section class="records-section">
 
         <div class="section-header">
             <h2 class="section-title">Records</h2>
@@ -318,7 +327,7 @@ footer{border-top:1px solid var(--border)}
 
                     <div class="card-link">
                         <span>View Collection</span>
-                        <span class="arrow">→</span>
+                        <span class="arrow">↗</span>
                     </div>
 
                 </div>
@@ -370,6 +379,7 @@ footer{border-top:1px solid var(--border)}
 
         <div class="section-header">
             <h2 class="section-title">Project</h2>
+            <span class="archive-label">개발 종료</span>
             <span class="section-count">3</span>
         </div>
 
@@ -403,7 +413,7 @@ footer{border-top:1px solid var(--border)}
                     </p>
 
                     <div class="card-link">
-                        <span>Open Project</span>
+                        <span>Open Archive</span>
                         <span class="arrow">→</span>
                     </div>
 
@@ -439,7 +449,7 @@ footer{border-top:1px solid var(--border)}
                     </p>
 
                     <div class="card-link">
-                        <span>Open Project</span>
+                        <span>Open Archive</span>
                         <span class="arrow">→</span>
                     </div>
 
@@ -475,7 +485,7 @@ footer{border-top:1px solid var(--border)}
                     </p>
 
                     <div class="card-link">
-                        <span>Open Project</span>
+                        <span>Open Archive</span>
                         <span class="arrow">→</span>
                     </div>
 
